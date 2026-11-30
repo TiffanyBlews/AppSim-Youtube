@@ -1,5 +1,6 @@
 package com.example.youtube_sim.view.component
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -43,6 +44,15 @@ fun VideoPlayScreen(
     var showSettingsMore by remember { mutableStateOf(false) }
     var showQuality by remember { mutableStateOf(false) }
     var showComments by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = showComments || showSettingsMore || showQuality || showSettings) {
+        when {
+            showComments -> showComments = false
+            showSettingsMore -> showSettingsMore = false
+            showQuality -> showQuality = false
+            showSettings -> showSettings = false
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         VideoPlayContent(

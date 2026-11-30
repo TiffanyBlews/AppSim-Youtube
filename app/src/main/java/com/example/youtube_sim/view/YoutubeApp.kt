@@ -1,5 +1,6 @@
 ﻿package com.example.youtube_sim.view
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -35,6 +36,17 @@ fun YoutubeApp(
     val state = presenter.uiState
     val itemMap = state.homeTabs.flatMap { it.items }.associateBy { it.id }
     val shortsItems = state.homeTabs.firstOrNull { it.key == "shorts" }?.items.orEmpty()
+
+    BackHandler(enabled = state.overlay != null) {
+        when (state.overlay) {
+            OverlayState.General,
+            OverlayState.NotificationSettings,
+            OverlayState.Languages,
+            OverlayState.Quality,
+            OverlayState.About -> presenter.onSettingsItemSelected("__back_to_settings__")
+            else -> presenter.dismissOverlay()
+        }
+    }
 
     when (val overlay = state.overlay) {
         is OverlayState.Placeholder -> {

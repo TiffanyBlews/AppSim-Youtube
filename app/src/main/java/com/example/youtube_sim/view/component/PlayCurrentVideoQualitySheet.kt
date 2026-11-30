@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,7 +51,7 @@ fun PlayCurrentVideoQualitySheet(
             shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
             color = Color(0xFF212121)
         ) {
-            Column(modifier = Modifier.padding(top = 16.dp, bottom = 20.dp)) {
+            Column(modifier = Modifier.navigationBarsPadding().padding(top = 16.dp, bottom = 20.dp)) {
                 Row(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically

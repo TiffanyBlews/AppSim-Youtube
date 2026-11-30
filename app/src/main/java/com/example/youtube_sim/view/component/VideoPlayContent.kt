@@ -214,7 +214,7 @@ private fun ActionButtonsRow(
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         ActionButton(
-            icon = LikeIcon,
+            icon = if (isVideoLiked) LikedIcon else LikeIcon,
             label = if (isVideoLiked) "Liked" else "Like",
             trailingText = "53",
             selected = isVideoLiked,

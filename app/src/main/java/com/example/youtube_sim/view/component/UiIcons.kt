@@ -53,7 +53,9 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Subscriptions
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.ThumbDownOffAlt
+import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.rounded.ThumbUpOffAlt
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Tune
@@ -137,7 +139,8 @@ internal val MoreIcon = Icons.Rounded.MoreVert
 internal val InfoIcon = Icons.Rounded.Info
 internal val CloseIcon = Icons.Rounded.Close
 internal val AddIcon = Icons.Rounded.Add
-internal val LikeIcon = Icons.Rounded.ThumbUpOffAlt
+internal val LikeIcon = Icons.Outlined.ThumbUp
+internal val LikedIcon = Icons.Rounded.ThumbUp
 internal val DislikeIcon = Icons.Rounded.ThumbDownOffAlt
 internal val ShareIcon = Icons.Rounded.Share
 internal val SaveIcon = Icons.AutoMirrored.Rounded.PlaylistAdd
