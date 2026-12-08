@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import com.example.youtube_sim.model.RootTab
 import com.example.youtube_sim.presenter.OverlayState
 import com.example.youtube_sim.presenter.YoutubePresenterContract
+import com.example.youtube_sim.presenter.canonicalVideoId
+import com.example.youtube_sim.presenter.initialCommentsFor
 import com.example.youtube_sim.view.component.BottomBar
 import com.example.youtube_sim.view.component.ChannelScreen
 import com.example.youtube_sim.view.component.GeneralScreen
@@ -239,7 +241,7 @@ fun YoutubeApp(
             VideoPlayScreen(
                 item = overlay.item,
                 relatedItems = relatedItems,
-                comments = state.commentsByVideoId[overlay.item.id] ?: state.comments,
+                comments = state.commentsByVideoId[canonicalVideoId(overlay.item.id)] ?: initialCommentsFor(overlay.item.id),
                 toggleStates = state.toggleStates,
                 selectedOptions = state.selectedOptions,
                 playSettingsItems = state.playSettingsItems,
@@ -255,6 +257,7 @@ fun YoutubeApp(
                 onVideoLikeToggle = presenter::onVideoLikeToggle,
                 onVideoSaveToggle = presenter::onVideoSaveToggle,
                 onCommentSubmitted = presenter::onCommentSubmitted,
+                onReplySubmitted = presenter::onReplySubmitted,
                 onChannelSelected = presenter::onChannelSelected,
                 onSubscriptionToggle = {
                     if (creatorProfileKey != null) {

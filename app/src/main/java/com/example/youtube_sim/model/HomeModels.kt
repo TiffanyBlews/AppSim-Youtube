@@ -151,5 +151,6 @@ data class VideoComment(
     val text: String,
     val likes: String,
     val timeAgo: String,
-    val replyCount: String? = null
+    val replyCount: String? = null,
+    val replies: List<VideoComment> = emptyList()
 )

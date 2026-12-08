@@ -38,3 +38,18 @@
   - 从 Search 与 `PlaySettingsMoreSheet` 按系统 `Back` 均留在 `com.example.youtube_sim` 内且 `task_state.json` 完整保留历史事件；
   - 实拍未点赞播放页确认点赞图标为空心拇指，与 Dislike 风格一致。
 - 端到端回归：配合 M3A 与题面修复，YouTube 原先失败的 16 道视频扩展题（`A1`/`C2`/`C4`/`D2`/`E1`/`E3`/`F1`/`F4`/`H2`/`H3`/`H4`/`I1`/`I4`/`L1`/`L2`/`L4`）在 Qwen4 Max 上达到 **16/16（100%）** 首次通过。
+
+## 第三轮增强（2026-12-08）：按视频独立评论池与回复指定评论（Reply）
+
+### 改动背景
+- 原实现所有视频共享 4 条固定内置评论，且 `CommentsSheet` 中的 `Reply` 图标未绑定点击事件，仅支持发表一级评论，无法支撑跨视频口碑比较与指定评论回复任务（`Q`/`Z` 家族对齐 Bilibili 端）。
+
+### 具体改动
+| 文件 | 改动内容 |
+|---|---|
+| `HomeModels.kt` | `VideoComment` 新增默认空字段 `replies: List<VideoComment> = emptyList()`。 |
+| `InteractionLogModels.kt` | 新增 `PostedReply` 与 `InteractionSnapshot.postedReplies`，在 `task_state.json` 中序列化 `posted_replies` 字段；原有 `posted_comments` 格式保持不变。 |
+| `PresenterData.kt` | 新增 `canonicalVideoId()`、`commentsByCanonicalVideoId`（覆盖 15 个 canonical 视频 ID 的主题化独立评论，且保留原 4 条评论在 `I1–I4` 对应视频中确保向后兼容）与 `initialCommentsFor()`。 |
+| `YoutubeContract.kt`、`YoutubePresenter.kt` | 新增 `onReplySubmitted(itemId, replyToHandle, text)`，更新目标父评论的 `replies` 与 `replyCount`，并在 `task_state.json` / `messages.json` 中记录 `reply_comment` 与 `posted_replies`。 |
+| `YoutubeApp.kt`、`VideoPlayScreen.kt`、`CommentsSheet.kt` | 接入每部视频独立评论列表与 `onReplyComment` 回调；`CommentRow` 中点击 `Reply` 触发输入框顶部 `Replying to @handle` 横幅，提交后在该评论下缩进展示回复内容。 |
+| `YoutubePresenterLoggingTest.kt` | 新增独立评论池向后兼容性及 `onReplySubmitted` 落盘单测。 |

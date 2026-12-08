@@ -17,6 +17,12 @@ data class EvaluatorMessage(
     val timestamp: Long = System.currentTimeMillis()
 )
 
+data class PostedReply(
+    val videoId: String,
+    val replyToHandle: String,
+    val text: String
+)
+
 data class InteractionSnapshot(
     val currentRootTab: String,
     val selectedHomeChipKey: String,
@@ -30,7 +36,8 @@ data class InteractionSnapshot(
     val playlistItems: Map<String, List<String>>,
     val postedComments: Map<String, List<String>>,
     val lastPlayedVideoId: String?,
-    val events: List<InteractionEvent>
+    val events: List<InteractionEvent>,
+    val postedReplies: List<PostedReply> = emptyList()
 )
 
 fun InteractionSnapshot.toJson(): JSONObject {
@@ -46,6 +53,17 @@ fun InteractionSnapshot.toJson(): JSONObject {
         put("saved_video_ids", JSONArray(savedVideoIds))
         put("playlist_items", playlistItems.toJsonObject())
         put("posted_comments", postedComments.toJsonObject())
+        put("posted_replies", JSONArray().apply {
+            postedReplies.forEach { reply ->
+                put(
+                    JSONObject().apply {
+                        put("video_id", reply.videoId)
+                        put("reply_to_handle", reply.replyToHandle)
+                        put("text", reply.text)
+                    }
+                )
+            }
+        })
         put("last_played_video_id", lastPlayedVideoId)
         put("events", JSONArray().apply {
             events.forEach { event ->

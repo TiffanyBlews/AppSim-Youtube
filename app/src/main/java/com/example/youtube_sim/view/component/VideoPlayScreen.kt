@@ -34,6 +34,7 @@ fun VideoPlayScreen(
     onVideoLikeToggle: (String) -> Unit,
     onVideoSaveToggle: (String) -> Unit,
     onCommentSubmitted: (String, String) -> Unit,
+    onReplySubmitted: (String, String, String) -> Unit = { _, _, _ -> },
     onChannelSelected: (String) -> Unit,
     onSubscriptionToggle: () -> Unit,
     onOpenGlobalQuality: () -> Unit,
@@ -130,6 +131,7 @@ fun VideoPlayScreen(
             CommentsSheet(
                 comments = comments,
                 onSendComment = { text -> onCommentSubmitted(item.id, text) },
+                onReplyComment = { replyToHandle, text -> onReplySubmitted(item.id, replyToHandle, text) },
                 onDismiss = { showComments = false }
             )
         }

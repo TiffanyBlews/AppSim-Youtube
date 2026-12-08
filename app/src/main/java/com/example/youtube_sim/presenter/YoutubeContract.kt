@@ -98,5 +98,6 @@ interface YoutubePresenterContract {
     fun onVideoLikeToggle(itemId: String)
     fun onVideoSaveToggle(itemId: String)
     fun onCommentSubmitted(itemId: String, text: String)
+    fun onReplySubmitted(itemId: String, replyToHandle: String, text: String)
     fun dismissOverlay()
 }

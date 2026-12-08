@@ -10,6 +10,7 @@ import com.example.youtube_sim.model.EvaluatorMessage
 import com.example.youtube_sim.model.FeedItem
 import com.example.youtube_sim.model.InteractionEvent
 import com.example.youtube_sim.model.InteractionSnapshot
+import com.example.youtube_sim.model.PostedReply
 import com.example.youtube_sim.model.RootTab
 import com.example.youtube_sim.model.VideoComment
 
@@ -26,6 +27,7 @@ class YoutubePresenter(
     private val initialResolutionLabel = resolutionForCurrentVideo(initialCurrentVideoSelection)
     private val events = mutableListOf<InteractionEvent>()
     private val postedComments = linkedMapOf<String, MutableList<String>>()
+    private val postedReplies = mutableListOf<PostedReply>()
     private var lastPlayedVideoId: String? = null
 
     override var uiState by mutableStateOf(
@@ -281,7 +283,8 @@ class YoutubePresenter(
     override fun onCommentSubmitted(itemId: String, text: String) {
         val trimmed = text.trim()
         if (trimmed.isBlank()) return
-        val currentComments = commentsFor(itemId)
+        val key = canonicalVideoId(itemId)
+        val currentComments = commentsFor(key)
         val newComment = VideoComment(
             author = "Eddy",
             handle = "@eddy",
@@ -289,7 +292,7 @@ class YoutubePresenter(
             likes = "0",
             timeAgo = "Just now"
         )
-        uiState = uiState.copy(commentsByVideoId = uiState.commentsByVideoId + (itemId to (listOf(newComment) + currentComments)))
+        uiState = uiState.copy(commentsByVideoId = uiState.commentsByVideoId + (key to (listOf(newComment) + currentComments)))
         postedComments.getOrPut(itemId) { mutableListOf() }.add(trimmed)
         recordEvent("submit_comment", itemId, mapOf("text" to trimmed))
         logEvaluatorMessage(
@@ -297,6 +300,57 @@ class YoutubePresenter(
             page = "comments_sheet",
             extraData = mapOf(
                 "item_id" to itemId,
+                "text" to trimmed
+            )
+        )
+    }
+
+    override fun onReplySubmitted(itemId: String, replyToHandle: String, text: String) {
+        val trimmed = text.trim()
+        if (trimmed.isBlank()) return
+        val key = canonicalVideoId(itemId)
+        val currentComments = commentsFor(key)
+        val newReply = VideoComment(
+            author = "Eddy",
+            handle = "@eddy",
+            text = trimmed,
+            likes = "0",
+            timeAgo = "Just now"
+        )
+        val updatedComments = currentComments.map { comment ->
+            if (comment.handle == replyToHandle) {
+                val existingCount = comment.replyCount
+                    ?.trim()
+                    ?.takeWhile(Char::isDigit)
+                    ?.toIntOrNull()
+                    ?: comment.replies.size
+                val nextCount = existingCount + 1
+                val nextReplyLabel = if (nextCount == 1) "1 reply" else "$nextCount replies"
+                comment.copy(
+                    replyCount = nextReplyLabel,
+                    replies = comment.replies + newReply
+                )
+            } else {
+                comment
+            }
+        }
+        uiState = uiState.copy(commentsByVideoId = uiState.commentsByVideoId + (key to updatedComments))
+        postedReplies += PostedReply(
+            videoId = itemId,
+            replyToHandle = replyToHandle,
+            text = trimmed
+        )
+        recordEvent(
+            action = "reply_comment",
+            target = itemId,
+            details = mapOf("reply_to" to replyToHandle, "text" to trimmed)
+        )
+        logEvaluatorMessage(
+            action = "reply_comment",
+            page = "comments_sheet",
+            extraData = mapOf(
+                "item_id" to itemId,
+                "reply_to" to replyToHandle,
                 "text" to trimmed
             )
         )
@@ -325,7 +379,8 @@ class YoutubePresenter(
     }
 
     private fun commentsFor(itemId: String): List<VideoComment> {
-        return uiState.commentsByVideoId[itemId] ?: uiState.comments
+        val key = canonicalVideoId(itemId)
+        return uiState.commentsByVideoId[key] ?: initialCommentsFor(key)
     }
 
     private fun normalizeChannelKey(value: String): String {
@@ -432,7 +487,8 @@ class YoutubePresenter(
             playlistItems = uiState.playlistDetails.associate { it.key to it.itemIds },
             postedComments = postedComments.mapValues { entry -> entry.value.toList() },
             lastPlayedVideoId = lastPlayedVideoId,
-            events = events.toList()
+            events = events.toList(),
+            postedReplies = postedReplies.toList()
         )
         if (reset) {
             taskStateStore.reset(snapshot)

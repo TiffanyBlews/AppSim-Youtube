@@ -221,6 +221,54 @@ class YoutubePresenterLoggingTest {
         assertTrue(store.lastSnapshot.savedVideoIds.contains("all-taylor-ophelia"))
     }
 
+    @Test
+    fun perVideoCommentsPreserveLegacyI1ToI4AndCanonicalAliases() {
+        val buildItx = initialCommentsFor("all-build-itx-too-late")
+        val iphone = initialCommentsFor("apple-iphone-17-pro")
+        val bluePorcelain = initialCommentsFor("music-blue-porcelain")
+        val esim = initialCommentsFor("apple-esim-travel")
+
+        assertTrue(buildItx.any { it.handle == "@techfan42" && it.likes == "53" })
+        assertTrue(iphone.any { it.handle == "@ai_learner" && it.likes == "21" })
+        assertTrue(bluePorcelain.any { it.handle == "@codenewbie" && it.likes == "15" })
+        assertTrue(esim.any { it.handle == "@streamwatcher" && it.likes == "8" })
+
+        assertEquals(initialCommentsFor("apple-macbook-neo"), initialCommentsFor("all-macbook-neo"))
+        assertFalse(buildItx.first().handle == iphone.first().handle)
+    }
+
+    @Test
+    fun replySubmittedUpdatesTargetCommentAndLogsPostedRepliesWithoutPollutingTopLevelComments() {
+        val store = FakeTaskStateStore()
+        val presenter = createPresenter(store)
+
+        presenter.onFeedItemSelected("music-jay-chou-nocturne")
+        presenter.onReplySubmitted("music-jay-chou-nocturne", "@melody_2005", "That piano intro never gets old!")
+
+        val updated = presenter.uiState.commentsByVideoId["music-jay-chou-nocturne"].orEmpty()
+        val targetParent = updated.first { it.handle == "@melody_2005" }
+        assertEquals("19 replies", targetParent.replyCount)
+        assertEquals(1, targetParent.replies.size)
+        assertEquals("That piano intro never gets old!", targetParent.replies.first().text)
+
+        assertTrue(store.lastSnapshot.postedComments.isEmpty())
+        assertEquals(1, store.lastSnapshot.postedReplies.size)
+        assertEquals("music-jay-chou-nocturne", store.lastSnapshot.postedReplies.first().videoId)
+        assertEquals("@melody_2005", store.lastSnapshot.postedReplies.first().replyToHandle)
+        assertEquals("That piano intro never gets old!", store.lastSnapshot.postedReplies.first().text)
+        assertTrue(
+            store.hasMessage(
+                action = "reply_comment",
+                page = "comments_sheet",
+                extraData = mapOf(
+                    "item_id" to "music-jay-chou-nocturne",
+                    "reply_to" to "@melody_2005",
+                    "text" to "That piano intro never gets old!"
+                )
+            )
+        )
+    }
+
     private fun createPresenter(store: FakeTaskStateStore): YoutubePresenter {
         return YoutubePresenter(
             repository = fakeHomeFeedRepository(),

@@ -46,13 +46,21 @@ import com.example.youtube_sim.model.VideoComment
 fun CommentsSheet(
     comments: List<VideoComment>,
     onSendComment: (String) -> Unit,
+    onReplyComment: (String, String) -> Unit = { _, _ -> },
     onDismiss: () -> Unit
 ) {
     var draft by remember { mutableStateOf("") }
+    var replyingTo by remember { mutableStateOf<VideoComment?>(null) }
     val submitComment = {
         val text = draft.trim()
         if (text.isNotBlank()) {
-            onSendComment(text)
+            val target = replyingTo
+            if (target != null) {
+                onReplyComment(target.handle, text)
+                replyingTo = null
+            } else {
+                onSendComment(text)
+            }
             draft = ""
         }
     }
@@ -127,60 +135,95 @@ fun CommentsSheet(
                         .padding(horizontal = 20.dp)
                 ) {
                     itemsIndexed(visibleComments, key = { index, comment -> "${comment.handle}-${comment.timeAgo}-$index" }) { _, comment ->
-                        CommentRow(comment = comment)
+                        CommentRow(
+                            comment = comment,
+                            onReplyClick = { replyingTo = comment }
+                        )
                         Spacer(modifier = Modifier.height(18.dp))
                     }
                 }
                 Surface(color = Color(0xFF171717), tonalElevation = 6.dp) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF374151)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(text = "E", color = Color.White)
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(20.dp),
-                            color = Color(0xFF262626)
-                        ) {
-                            TextField(
-                                value = draft,
-                                onValueChange = { draft = it },
-                                modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text(text = "Add a comment...", color = Color(0xFF9CA3AF)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                                keyboardActions = KeyboardActions(onSend = { submitComment() }),
-                                colors = TextFieldDefaults.colors(
-                                    focusedContainerColor = Color(0xFF262626),
-                                    unfocusedContainerColor = Color(0xFF262626),
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent,
-                                    cursorColor = Color.White,
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        replyingTo?.let { target ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0xFF222222))
+                                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Replying to ${target.handle}",
+                                    color = Color(0xFF93C5FD),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.weight(1f)
                                 )
+                                Icon(
+                                    imageVector = CloseIcon,
+                                    contentDescription = "Cancel reply",
+                                    tint = Color(0xFF9CA3AF),
+                                    modifier = Modifier
+                                        .size(18.dp)
+                                        .clickable { replyingTo = null }
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFF374151)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(text = "E", color = Color.White)
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Surface(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(20.dp),
+                                color = Color(0xFF262626)
+                            ) {
+                                TextField(
+                                    value = draft,
+                                    onValueChange = { draft = it },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    placeholder = {
+                                        Text(
+                                            text = if (replyingTo != null) "Reply to ${replyingTo!!.handle}..." else "Add a comment...",
+                                            color = Color(0xFF9CA3AF)
+                                        )
+                                    },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                                    keyboardActions = KeyboardActions(onSend = { submitComment() }),
+                                    colors = TextFieldDefaults.colors(
+                                        focusedContainerColor = Color(0xFF262626),
+                                        unfocusedContainerColor = Color(0xFF262626),
+                                        focusedIndicatorColor = Color.Transparent,
+                                        unfocusedIndicatorColor = Color.Transparent,
+                                        cursorColor = Color.White,
+                                        focusedTextColor = Color.White,
+                                        unfocusedTextColor = Color.White
+                                    )
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                imageVector = SendIcon,
+                                contentDescription = "Send",
+                                tint = if (draft.trim().isBlank()) Color(0xFF9CA3AF) else Color(0xFF93C5FD),
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clickable(onClick = submitComment)
                             )
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            imageVector = SendIcon,
-                            contentDescription = "Send",
-                            tint = if (draft.trim().isBlank()) Color(0xFF9CA3AF) else Color(0xFF93C5FD),
-                            modifier = Modifier
-                                .size(20.dp)
-                                .clickable(onClick = submitComment)
-                        )
                     }
                 }
             }
@@ -204,7 +247,10 @@ private fun CommentChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CommentRow(comment: VideoComment) {
+private fun CommentRow(
+    comment: VideoComment,
+    onReplyClick: () -> Unit
+) {
     Row(verticalAlignment = Alignment.Top) {
         Box(
             modifier = Modifier
@@ -228,13 +274,52 @@ private fun CommentRow(comment: VideoComment) {
                 Icon(imageVector = LikeIcon, contentDescription = "Like", tint = Color(0xFF9CA3AF), modifier = Modifier.size(16.dp))
                 Text(text = comment.likes, color = Color(0xFF9CA3AF), style = MaterialTheme.typography.bodySmall)
                 Icon(imageVector = DislikeIcon, contentDescription = "Dislike", tint = Color(0xFF9CA3AF), modifier = Modifier.size(16.dp))
-                Icon(imageVector = CommentIcon, contentDescription = "Reply", tint = Color(0xFF9CA3AF), modifier = Modifier.size(16.dp))
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onReplyClick)
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = CommentIcon,
+                        contentDescription = "Reply to ${comment.handle}",
+                        tint = Color(0xFF9CA3AF),
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Reply",
+                        color = Color(0xFF9CA3AF),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(text = "Translate to English", color = Color(0xFF93C5FD), style = MaterialTheme.typography.bodySmall)
             comment.replyCount?.let {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(text = it, color = Color(0xFF93C5FD), style = MaterialTheme.typography.bodySmall)
+            }
+            if (comment.replies.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    comment.replies.forEach { reply ->
+                        Column {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(text = reply.handle, color = Color(0xFFD1D5DB), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                                Text(text = reply.timeAgo, color = Color(0xFF9CA3AF), style = MaterialTheme.typography.bodySmall)
+                            }
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(text = reply.text, color = Color(0xFFE5E7EB), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
             }
         }
     }

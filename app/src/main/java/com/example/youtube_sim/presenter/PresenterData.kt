@@ -145,6 +145,15 @@ internal val playlistOverflowActions = listOf(
     OverflowMenuAction("share", "Share")
 )
 
+internal fun canonicalVideoId(itemId: String): String {
+    return when (itemId) {
+        "all-jay-chou-i-do" -> "music-jay-chou-i-do"
+        "all-macbook-neo" -> "apple-macbook-neo"
+        "all-taylor-ophelia" -> "music-taylor-ophelia"
+        else -> itemId
+    }
+}
+
 internal val comments = listOf(
     VideoComment(
         author = "TechFan42",
@@ -177,6 +186,420 @@ internal val comments = listOf(
         timeAgo = "3 hours ago"
     )
 )
+
+internal val commentsByCanonicalVideoId: Map<String, List<VideoComment>> = mapOf(
+    // Retains @techfan42 for legacy I1 compatibility
+    "all-build-itx-too-late" to listOf(
+        VideoComment(
+            author = "SFF Builder",
+            handle = "@sff_builder",
+            text = "Compact case airflow looks way better than last gen, great cable management.",
+            likes = "194",
+            timeAgo = "1 day ago",
+            replyCount = "5 replies"
+        ),
+        VideoComment(
+            author = "TechFan42",
+            handle = "@techfan42",
+            text = "This is one of the clearest beginner breakdowns I have watched this month.",
+            likes = "53",
+            timeAgo = "2 days ago",
+            replyCount = "4 replies"
+        ),
+        VideoComment(
+            author = "GPU Hunter",
+            handle = "@gpu_hunter",
+            text = "Glad you tested thermals with a full-length dual-slot card inside.",
+            likes = "31",
+            timeAgo = "14 hours ago"
+        ),
+        VideoComment(
+            author = "Quiet Fan",
+            handle = "@quiet_fan",
+            text = "Did you set a custom fan curve on the SFX power supply?",
+            likes = "12",
+            timeAgo = "4 hours ago"
+        )
+    ),
+    // Retains @ai_learner for legacy I2 compatibility
+    "apple-iphone-17-pro" to listOf(
+        VideoComment(
+            author = "Pro Shooter",
+            handle = "@pro_shooter",
+            text = "The new telephoto sensor and ProRes workflow look insane for mobile creators.",
+            likes = "486",
+            timeAgo = "2 days ago",
+            replyCount = "12 replies"
+        ),
+        VideoComment(
+            author = "Mobile Dev",
+            handle = "@mobile_dev",
+            text = "Battery endurance on 120Hz ProMotion looks noticeably stronger this generation.",
+            likes = "142",
+            timeAgo = "1 day ago",
+            replyCount = "3 replies"
+        ),
+        VideoComment(
+            author = "AI Learner",
+            handle = "@ai_learner",
+            text = "Could you make a follow-up about prompt evaluation and tool calling?",
+            likes = "21",
+            timeAgo = "1 day ago"
+        ),
+        VideoComment(
+            author = "Case Collector",
+            handle = "@case_collector",
+            text = "The brushed titanium finish hides fingerprints much better in daylight.",
+            likes = "14",
+            timeAgo = "6 hours ago"
+        )
+    ),
+    // Retains @codenewbie for legacy I3 compatibility
+    "music-blue-porcelain" to listOf(
+        VideoComment(
+            author = "Guofeng Fan",
+            handle = "@guofeng_fan",
+            text = "Still the pinnacle of Chinese-style pop instrumentation and lyrics.",
+            likes = "512",
+            timeAgo = "3 days ago",
+            replyCount = "9 replies"
+        ),
+        VideoComment(
+            author = "Lyric Lover",
+            handle = "@lyric_lover",
+            text = "Vincent Fang's imagery paired with the guzheng bridge is timeless.",
+            likes = "188",
+            timeAgo = "1 day ago",
+            replyCount = "2 replies"
+        ),
+        VideoComment(
+            author = "CodeNewbie",
+            handle = "@codenewbie",
+            text = "Finally a tutorial that explains what the API pieces are doing instead of jumping straight to code.",
+            likes = "15",
+            timeAgo = "5 hours ago",
+            replyCount = "1 reply"
+        ),
+        VideoComment(
+            author = "Nostalgia Loop",
+            handle = "@nostalgia_loop",
+            text = "Coming back to this restored MV every autumn never gets old.",
+            likes = "11",
+            timeAgo = "3 hours ago"
+        )
+    ),
+    // Retains @streamwatcher for legacy I4 compatibility (and keeps max likes < 500 with no Android mention for Q4 NOOP)
+    "apple-esim-travel" to listOf(
+        VideoComment(
+            author = "Frequent Flyer",
+            handle = "@frequent_flyer",
+            text = "Saved me hours at Narita airport, dual eSIM switching is super smooth.",
+            likes = "94",
+            timeAgo = "2 days ago",
+            replyCount = "2 replies"
+        ),
+        VideoComment(
+            author = "Roaming Tips",
+            handle = "@roaming_tips",
+            text = "Remember to keep Wi-Fi Calling enabled on your primary line before boarding.",
+            likes = "41",
+            timeAgo = "1 day ago"
+        ),
+        VideoComment(
+            author = "StreamWatcher",
+            handle = "@streamwatcher",
+            text = "The examples around real app flows are the best part of this video.",
+            likes = "8",
+            timeAgo = "3 hours ago"
+        ),
+        VideoComment(
+            author = "Tokyo Trip",
+            handle = "@tokyo_trip",
+            text = "Turning off data roaming on the home SIM avoided every surprise fee.",
+            likes = "5",
+            timeAgo = "1 hour ago"
+        )
+    ),
+    "apple-macbook-neo" to listOf(
+        VideoComment(
+            author = "Design Nerd",
+            handle = "@design_nerd",
+            text = "Curious how the ultra-thin chassis handles sustained thermal cooling under heavy builds.",
+            likes = "312",
+            timeAgo = "1 day ago",
+            replyCount = "6 replies"
+        ),
+        VideoComment(
+            author = "Mac Switcher",
+            handle = "@mac_switcher",
+            text = "The hinge machining and anodized finish look like a single sculpted block.",
+            likes = "124",
+            timeAgo = "2 days ago",
+            replyCount = "2 replies"
+        ),
+        VideoComment(
+            author = "Industrial UI",
+            handle = "@industrial_ui",
+            text = "Keyboard key-travel tweaks make long coding sessions feel effortless.",
+            likes = "67",
+            timeAgo = "6 hours ago"
+        ),
+        VideoComment(
+            author = "Minimal Desk",
+            handle = "@minimal_desk",
+            text = "Sub-1kg weight with all-day battery is honestly the sweet spot.",
+            likes = "19",
+            timeAgo = "3 hours ago"
+        )
+    ),
+    "all-mini-lunchbox-pc" to listOf(
+        VideoComment(
+            author = "Compact Rig",
+            handle = "@compact_rig",
+            text = "Fitting full desktop power in a lunchbox footprint with quiet fans is wild.",
+            likes = "278",
+            timeAgo = "2 days ago",
+            replyCount = "7 replies"
+        ),
+        VideoComment(
+            author = "Desk Setup",
+            handle = "@desk_setup",
+            text = "That custom brushed front panel matches the monitor stand so cleanly.",
+            likes = "95",
+            timeAgo = "1 day ago",
+            replyCount = "1 reply"
+        ),
+        VideoComment(
+            author = "PSU Geek",
+            handle = "@psu_geek",
+            text = "Routing custom silicone cables saved so much clearance near the exhaust.",
+            likes = "44",
+            timeAgo = "8 hours ago"
+        ),
+        VideoComment(
+            author = "Budget ITX",
+            handle = "@budget_itx",
+            text = "Awesome thermals without needing an external radiator brick.",
+            likes = "17",
+            timeAgo = "4 hours ago"
+        )
+    ),
+    "music-jay-chou-nocturne" to listOf(
+        VideoComment(
+            author = "Melody 2005",
+            handle = "@melody_2005",
+            text = "That opening piano melody and chorus still give me chills twenty years later.",
+            likes = "640",
+            timeAgo = "2 days ago",
+            replyCount = "18 replies"
+        ),
+        VideoComment(
+            author = "Midnight FM",
+            handle = "@midnight_fm",
+            text = "November's Chopin remains unmatched from the very first track.",
+            likes = "235",
+            timeAgo = "1 day ago",
+            replyCount = "4 replies"
+        ),
+        VideoComment(
+            author = "Vinyl Collector",
+            handle = "@vinyl_collector",
+            text = "The acoustic guitar layers underneath the verse sound crisp here.",
+            likes = "89",
+            timeAgo = "9 hours ago"
+        ),
+        VideoComment(
+            author = "Classic Mandopop",
+            handle = "@classic_mandopop",
+            text = "My go-to late night replay whenever it rains outside.",
+            likes = "34",
+            timeAgo = "5 hours ago"
+        )
+    ),
+    "music-taylor-ophelia" to listOf(
+        VideoComment(
+            author = "Swiftie Era",
+            handle = "@swiftie_era",
+            text = "The storytelling and staging in this video are pure cinema from start to finish.",
+            likes = "825",
+            timeAgo = "1 day ago",
+            replyCount = "24 replies"
+        ),
+        VideoComment(
+            author = "Pop Critic",
+            handle = "@pop_critic",
+            text = "Every set transition matches the bridge modulation seamlessly.",
+            likes = "290",
+            timeAgo = "2 days ago",
+            replyCount = "5 replies"
+        ),
+        VideoComment(
+            author = "Chorus Loop",
+            handle = "@chorus_loop",
+            text = "Cannot stop replaying the final orchestral outro.",
+            likes = "112",
+            timeAgo = "7 hours ago"
+        ),
+        VideoComment(
+            author = "Late Listener",
+            handle = "@late_listener",
+            text = "Color grading on the stage lighting looks straight out of a film.",
+            likes = "28",
+            timeAgo = "2 hours ago"
+        )
+    ),
+    "apple-airpods-pro-3" to listOf(
+        VideoComment(
+            author = "Audio Commuter",
+            handle = "@audio_commuter",
+            text = "Active noise cancellation on the subway is noticeably quieter than Pro 2.",
+            likes = "165",
+            timeAgo = "2 days ago",
+            replyCount = "3 replies"
+        ),
+        VideoComment(
+            author = "Spatial Mix",
+            handle = "@spatial_mix",
+            text = "Transparency mode feels completely natural during quick coffee orders.",
+            likes = "72",
+            timeAgo = "1 day ago"
+        ),
+        VideoComment(
+            author = "Ear Fit",
+            handle = "@ear_fit",
+            text = "The updated XS ear tips seal much better on runs.",
+            likes = "29",
+            timeAgo = "6 hours ago"
+        )
+    ),
+    "music-jay-chou-i-do" to listOf(
+        VideoComment(
+            author = "Wedding Playlist",
+            handle = "@wedding_playlist",
+            text = "Warmest ballad arrangement Jay has released in years.",
+            likes = "390",
+            timeAgo = "3 days ago",
+            replyCount = "8 replies"
+        ),
+        VideoComment(
+            author = "Chord Fan",
+            handle = "@chord_fan",
+            text = "The string swell in the final chorus hits every single time.",
+            likes = "118",
+            timeAgo = "1 day ago"
+        ),
+        VideoComment(
+            author = "Late Night Tea",
+            handle = "@late_night_tea",
+            text = "Instant comfort track for a quiet evening walk.",
+            likes = "46",
+            timeAgo = "7 hours ago"
+        )
+    ),
+    "all-screenshot-to-code" to listOf(
+        VideoComment(
+            author = "Frontend Craft",
+            handle = "@frontend_craft",
+            text = "Converting layout screenshots straight into clean Tailwind sections saves tons of scaffolding time.",
+            likes = "158",
+            timeAgo = "2 days ago",
+            replyCount = "4 replies"
+        ),
+        VideoComment(
+            author = "OpenSource Watch",
+            handle = "@opensource_watch",
+            text = "The live diff preview step makes iterating on spacing super fast.",
+            likes = "64",
+            timeAgo = "1 day ago"
+        ),
+        VideoComment(
+            author = "UX Builder",
+            handle = "@ux_builder",
+            text = "Tested this on a dashboard mockup and the responsive grid held up well.",
+            likes = "22",
+            timeAgo = "5 hours ago"
+        )
+    ),
+    "shorts-overkill-mini-pc" to listOf(
+        VideoComment(
+            author = "Tiny Bench",
+            handle = "@tiny_bench",
+            text = "Packing that wattage into under 4 liters is pure engineering flex.",
+            likes = "224",
+            timeAgo = "2 days ago",
+            replyCount = "5 replies"
+        ),
+        VideoComment(
+            author = "Frame Counter",
+            handle = "@frame_counter",
+            text = "Zero thermal throttling in 4K benchmarks blew my expectations.",
+            likes = "76",
+            timeAgo = "1 day ago"
+        ),
+        VideoComment(
+            author = "Cable Tidy",
+            handle = "@cable_tidy",
+            text = "Cleanest custom length harness on a mini rig.",
+            likes = "18",
+            timeAgo = "4 hours ago"
+        )
+    ),
+    "shorts-powerful-mini-pc" to listOf(
+        VideoComment(
+            author = "Mini Rig Lab",
+            handle = "@mini_rig_lab",
+            text = "5070 fitment inside a backpack-sized chassis is super impressive.",
+            likes = "147",
+            timeAgo = "1 day ago",
+            replyCount = "3 replies"
+        ),
+        VideoComment(
+            author = "LAN Party",
+            handle = "@lan_party",
+            text = "Finally a travel build that does not compromise on 1440p frame rates.",
+            likes = "52",
+            timeAgo = "10 hours ago"
+        )
+    ),
+    "shorts-unboxing-mac-desktop" to listOf(
+        VideoComment(
+            author = "Studio Desk",
+            handle = "@studio_desk",
+            text = "That packaging pull-tab reveal for a workstation rig is oddly satisfying.",
+            likes = "305",
+            timeAgo = "2 days ago",
+            replyCount = "6 replies"
+        ),
+        VideoComment(
+            author = "Render Farm",
+            handle = "@render_farm",
+            text = "Unified memory bandwidth at this tier eats 8K timelines for breakfast.",
+            likes = "91",
+            timeAgo = "1 day ago"
+        )
+    ),
+    "shorts-huawei-stopwatch" to listOf(
+        VideoComment(
+            author = "Track Runner",
+            handle = "@track_runner",
+            text = "Lap split precision on the crown button is super responsive during intervals.",
+            likes = "88",
+            timeAgo = "2 days ago",
+            replyCount = "2 replies"
+        ),
+        VideoComment(
+            author = "Watch Spec",
+            handle = "@watch_spec",
+            text = "AOD legibility in bright sun looks crisp on that sapphire dial.",
+            likes = "33",
+            timeAgo = "9 hours ago"
+        )
+    )
+)
+
+internal fun initialCommentsFor(itemId: String): List<VideoComment> {
+    return commentsByCanonicalVideoId[canonicalVideoId(itemId)] ?: comments
+}
 
 internal fun buildPlaylistPreviews(details: List<PlaylistDetail>): List<PlaylistPreview> {
     return details.map { detail ->
