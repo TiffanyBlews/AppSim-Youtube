@@ -53,3 +53,8 @@
 | `YoutubeContract.kt`、`YoutubePresenter.kt` | 新增 `onReplySubmitted(itemId, replyToHandle, text)`，更新目标父评论的 `replies` 与 `replyCount`，并在 `task_state.json` / `messages.json` 中记录 `reply_comment` 与 `posted_replies`。 |
 | `YoutubeApp.kt`、`VideoPlayScreen.kt`、`CommentsSheet.kt` | 接入每部视频独立评论列表与 `onReplyComment` 回调；`CommentRow` 中点击 `Reply` 触发输入框顶部 `Replying to @handle` 横幅，提交后在该评论下缩进展示回复内容。 |
 | `YoutubePresenterLoggingTest.kt` | 新增独立评论池向后兼容性及 `onReplySubmitted` 落盘单测。 |
+
+## 第四轮修复（2026-12-09）：全屏视频/搜索/频道页避让系统三键导航栏
+
+- **问题根因**：`MainActivity` 启用 `enableEdgeToEdge()`，但 `VideoPlayContent`、`SearchScreen` 与 `ChannelScreen` 的根 `LazyColumn` 缺少 `.navigationBarsPadding()`，导致列表最底部一行视频卡片与 Android 三键导航栏（Home 键）重叠，模型点击底部推荐视频或搜索/频道结果时误触系统 Home 键回到桌面。
+- **改动文件**：为 `VideoPlayContent.kt`、`SearchScreen.kt`、`ChannelScreen.kt` 的根 `LazyColumn` 补充 `.navigationBarsPadding()`，确保底部卡片始终落在系统导航栏上方可安全点击区域。

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -55,6 +56,7 @@ fun ChannelScreen(
             .fillMaxSize()
             .background(Color.White)
             .windowInsetsPadding(WindowInsets.statusBars)
+            .navigationBarsPadding()
     ) {
         item {
             ChannelHero(profile = profile, heroItem = heroItem, onBack = onBack)
